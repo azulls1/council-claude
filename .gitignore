@@ -12,7 +12,10 @@ wheels/
 # Keys and secrets
 .env
 
-# Data files
+# Datos de conversaciones
+#
+# Ya viven fuera del árbol del repo (~/.llm-council/conversaciones, ver backend/config.py):
+# esta regla queda como red de seguridad por si alguien vuelve a apuntar DATA_DIR aquí.
 data/
 
 # Frontend

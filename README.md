@@ -1,87 +1,115 @@
-# LLM Council
+# council-claude
 
-![llmcouncil](header.jpg)
+![council](header.jpg)
 
-The idea of this repo is that instead of asking a question to your favorite LLM provider (e.g. OpenAI GPT 5.1, Google Gemini 3.0 Pro, Anthropic Claude Sonnet 4.5, xAI Grok 4, eg.c), you can group them into your "LLM Council". This repo is a simple, local web app that essentially looks like ChatGPT except it uses OpenRouter to send your query to multiple LLMs, it then asks them to review and rank each other's work, and finally a Chairman LLM produces the final response.
+A Spanish-language adaptation of [Andrej Karpathy's llm-council](https://github.com/karpathy/llm-council).
 
-In a bit more detail, here is what happens when you submit a query:
+The original groups models from **different providers** through OpenRouter — GPT, Gemini, Claude,
+Grok — and has them review each other. This fork takes a different bet: **every advisor runs the
+same model**, and what makes them disagree is the *persona* injected as a system prompt. It runs
+entirely against the local Claude Code CLI, so there is **no OpenRouter, no API key and no
+per-token cost** beyond an existing subscription.
 
-1. **Stage 1: First opinions**. The user query is given to all LLMs individually, and the responses are collected. The individual responses are shown in a "tab view", so that the user can inspect them all one by one.
-2. **Stage 2: Review**. Each individual LLM is given the responses of the other LLMs. Under the hood, the LLM identities are anonymized so that the LLM can't play favorites when judging their outputs. The LLM is asked to rank them in accuracy and insight.
-3. **Stage 3: Final response**. The designated Chairman of the LLM Council takes all of the model's responses and compiles them into a single final answer that is presented to the user.
+The interface, the personas and the technical notes are in Spanish.
 
-## Vibe Code Alert
+## How it works
 
-This project was 99% vibe coded as a fun Saturday hack because I wanted to explore and evaluate a number of LLMs side by side in the process of [reading books together with LLMs](https://x.com/karpathy/status/1990577951671509438). It's nice and useful to see multiple responses side by side, and also the cross-opinions of all LLMs on each other's outputs. I'm not going to support it in any way, it's provided here as is for other people's inspiration and I don't intend to improve it. Code is ephemeral now and libraries are over, ask your LLM to change it in whatever way you like.
+Three stages, same as the original:
+
+1. **First opinions.** The query goes to all five advisors in parallel. Each answers from its own
+   angle, without seeing the others.
+2. **Peer review.** Each advisor reads the other responses **with the identities hidden** — "Response
+   A, B, C…" — evaluates them, **challenges specific claims it believes to be false**, and ranks them.
+3. **Synthesis.** The chairman receives everything, grouped by challenge, and **resolves** the
+   contradictions instead of summarizing them.
+
+## The council
+
+| Advisor | Its angle |
+|---|---|
+| **contrario** | looks for where it breaks: the unverified assumption, the sentence a hostile reader rejects it over |
+| **primeros-principios** | takes apart what is taken for granted and asks whether the problem survives a reframing |
+| **expansionista** | the adjacent opportunity, separating the cheap extension from the expensive ambition |
+| **forastero** | reads it without the trade vocabulary; flags what only makes sense from the inside |
+| **ejecutor** | what happens Monday: order, dependencies, what is blocked on a decision nobody made |
+| **presidente** | does not summarize: when two advisors contradict each other, **decides which one is right** |
+
+## What this fork changes
+
+**Per-advisor ranking criteria.** This is the important one. When all five ranked by a shared axis —
+"accuracy and insight" — they voted almost identically: being from the same family, they share a
+taste for long, structured prose. Giving each advisor its own axis — the contrarian ranks by how
+many assumptions survive scrutiny, the executor by what can be started soonest — widened the spread
+from 3.4 to 1.0 points and produced five distinct orderings. **Disagreement became information.**
+An advisor added without a matching entry in `CRITERIOS` votes without an axis and dilutes this.
+
+**Challenges.** Stage 2 no longer only ranks. Each advisor must cite specific claims from another
+that it considers false, with the reason. These surface separately in the UI and are usually the
+most actionable part of a run.
+
+**Personas over providers.** Five advisors, one model (`cli/opus:high`). The `openrouter.py` client
+was replaced by `modelos.py`, which shells out to the Claude Code CLI.
+
+**Persisted metadata.** The original returned `label_to_model` and the aggregate rankings through the
+API but never wrote them to disk, so reopening a conversation lost the de-anonymization and showed
+"Response A" with no way to tell who that was. Now it is stored with the conversation.
+
+**Conversations live outside the repo tree** (`~/.llm-council/conversaciones`, mode 700). A single
+`.gitignore` line is thin protection for whatever you submit to the council.
+
+**The API binds to loopback only.** The original listened on `0.0.0.0` with no authentication —
+anyone on the same network could read every stored conversation.
 
 ## Setup
 
-### 1. Install Dependencies
+Requires the [Claude Code CLI](https://claude.com/claude-code) installed and signed in, plus
+[uv](https://docs.astral.sh/uv/) and Node.
 
-The project uses [uv](https://docs.astral.sh/uv/) for project management.
-
-**Backend:**
 ```bash
 uv sync
-```
-
-**Frontend:**
-```bash
-cd frontend
-npm install
-cd ..
-```
-
-### 2. Configure API Key
-
-Create a `.env` file in the project root:
-
-```bash
-OPENROUTER_API_KEY=sk-or-v1-...
-```
-
-Get your API key at [openrouter.ai](https://openrouter.ai/). Make sure to purchase the credits you need, or sign up for automatic top up.
-
-### 3. Configure Models (Optional)
-
-Edit `backend/config.py` to customize the council:
-
-```python
-COUNCIL_MODELS = [
-    "openai/gpt-5.1",
-    "google/gemini-3-pro-preview",
-    "anthropic/claude-sonnet-4.5",
-    "x-ai/grok-4",
-]
-
-CHAIRMAN_MODEL = "google/gemini-3-pro-preview"
-```
-
-## Running the Application
-
-**Option 1: Use the start script**
-```bash
+cd frontend && npm install && cd ..
 ./start.sh
 ```
 
-**Option 2: Run manually**
+Then open http://localhost:5173. There is no `.env` and nothing to configure to get started.
 
-Terminal 1 (Backend):
-```bash
-uv run python -m backend.main
+## Configuration
+
+Advisors, chairman and ranking criteria all live in `backend/config.py`:
+
+```python
+CONSEJO = [
+    {"id": "contrario", "modelo": "cli/opus:high", "perfil": _BASE + "…"},
+    …
+]
+PRESIDENTE = {"id": "presidente", "modelo": "cli/opus:high", "perfil": "…"}
+CRITERIOS  = {"contrario": "cuál resiste mejor un ataque…", …}
 ```
 
-Terminal 2 (Frontend):
-```bash
-cd frontend
-npm run dev
-```
+The `modelo` field is `cli/<model>[:<effort>]`, where effort is `low`, `medium`, `high`, `xhigh` or
+`max`. To add an advisor, add an entry to `CONSEJO` **and its criterion to `CRITERIOS`**.
 
-Then open http://localhost:5173 in your browser.
+## Limitations
 
-## Tech Stack
+- **Advisors have no tools.** They run in an empty temp directory with file, shell and web access
+  disabled — they only read the text you send. They cannot verify facts or open files.
+- **Prompts leave your machine.** Each advisor is a call to the Claude Code CLI, so whatever you
+  submit goes to Anthropic. This is not the place for material that cannot leave your organization.
+- **Chairman claims about the run itself need checking.** It once reported that anonymization "failed
+  100%" when 2 of 5 advisors had actually made explicit label→role attributions.
+- Rankings are parsed from free text. The UI shows the parsed order below each evaluation so you can
+  see when it got it wrong.
 
-- **Backend:** FastAPI (Python 3.10+), async httpx, OpenRouter API
-- **Frontend:** React + Vite, react-markdown for rendering
-- **Storage:** JSON files in `data/conversations/`
-- **Package Management:** uv for Python, npm for JavaScript
+## Tech stack
+
+FastAPI (port 8001) · React + Vite (port 5173) · react-markdown with remark-gfm and mermaid ·
+JSON storage · uv and npm.
+
+## Credit and license
+
+The three-stage design, the anonymized peer review and the original implementation are Andrej
+Karpathy's — see [karpathy/llm-council](https://github.com/karpathy/llm-council). His commit history
+is preserved here. The upstream repo carries no license file; this fork adds none and claims none.
+
+His own note applies just as well to this fork: it was a weekend hack, provided as is, and the code
+is meant to be changed rather than supported.

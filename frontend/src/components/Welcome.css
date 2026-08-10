@@ -1,0 +1,104 @@
+.welcome {
+  flex: 1;
+  display: grid;
+  place-items: center;
+  padding: 48px 24px;
+}
+
+.welcome-inner {
+  max-width: 680px;
+  text-align: center;
+  animation: aparecer .3s ease both;
+}
+
+.welcome-icono {
+  width: 60px; height: 60px;
+  margin: 0 auto 16px;
+  display: grid; place-items: center;
+  border-radius: 16px;
+  background: var(--acento-suave);
+  color: var(--acento-fuerte);
+  border: 1px solid #d6e6fa;
+}
+
+.welcome h2 {
+  margin: 0 0 8px;
+  font-size: 25px;
+  font-weight: 660;
+  letter-spacing: -.02em;
+}
+
+.welcome-lead {
+  margin: 0 auto 30px;
+  max-width: 480px;
+  font-size: 14.5px;
+  line-height: 1.6;
+  color: var(--gris);
+}
+
+.etapas {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  text-align: left;
+  margin-bottom: 28px;
+}
+
+.etapa-wrap { display: flex; flex-direction: column; align-items: stretch; }
+
+.etapa {
+  border: 1px solid var(--linea);
+  border-left-width: 3px;
+  border-radius: var(--radio);
+  padding: 14px 16px;
+  background: var(--fondo);
+  box-shadow: var(--sombra);
+}
+.etapa.e1 { border-left-color: #4f46e5; }
+.etapa.e2 { border-left-color: #b45309; }
+.etapa.e3 { border-left-color: var(--verde); }
+
+.etapa-top { display: flex; align-items: center; gap: 9px; margin-bottom: 7px; }
+.etapa-icono { color: var(--gris); }
+.e1 .etapa-icono { color: #4f46e5; }
+.e2 .etapa-icono { color: #b45309; }
+.e3 .etapa-icono { color: var(--verde); }
+
+.etapa-num {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: .07em;
+  text-transform: uppercase;
+  color: var(--gris-claro);
+}
+
+.etapa h3 { margin: 0 0 4px; font-size: 14.5px; font-weight: 640; }
+.etapa p { margin: 0; font-size: 13px; line-height: 1.55; color: var(--gris); }
+
+.flecha {
+  display: grid;
+  place-items: center;
+  height: 22px;
+  color: var(--gris-claro);
+}
+
+.welcome-btn {
+  padding: 10px 22px;
+  background: var(--acento);
+  color: #fff;
+  border-radius: var(--radio-sm);
+  font-size: 14px;
+  font-weight: 600;
+  box-shadow: var(--sombra-md);
+  transition: background .15s, transform .1s;
+}
+.welcome-btn:hover { background: var(--acento-fuerte); }
+.welcome-btn:active { transform: translateY(1px); }
+
+.welcome-pie {
+  margin: 22px auto 0;
+  max-width: 500px;
+  font-size: 12.3px;
+  line-height: 1.6;
+  color: var(--gris-claro);
+}

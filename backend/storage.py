@@ -2,10 +2,14 @@
 
 import json
 import os
+import re
 from datetime import datetime
 from typing import List, Dict, Any, Optional
 from pathlib import Path
 from .config import DATA_DIR
+
+# Solo la forma que produce uuid4: nada de barras, puntos ni rutas relativas.
+_ID_VALIDO = re.compile(r"[0-9a-fA-F]{8}(?:-[0-9a-fA-F]{4}){3}-[0-9a-fA-F]{12}")
 
 
 def ensure_data_dir():
@@ -14,7 +18,15 @@ def ensure_data_dir():
 
 
 def get_conversation_path(conversation_id: str) -> str:
-    """Get the file path for a conversation."""
+    """Get the file path for a conversation.
+
+    El id llega desde la URL y se usa para construir una ruta de archivo, así que se
+    valida aquí y no en quien llama: hoy el enrutador de Starlette ya rechaza las barras
+    —codificadas o no— y los ids los genera el servidor con uuid4, pero cualquiera de las
+    dos cosas puede cambiar en un refactor y entonces `../../` saldría del directorio.
+    """
+    if not _ID_VALIDO.fullmatch(conversation_id or ""):
+        raise ValueError(f"Identificador de conversación no válido: {conversation_id!r}")
     return os.path.join(DATA_DIR, f"{conversation_id}.json")
 
 
@@ -131,7 +143,8 @@ def add_assistant_message(
     conversation_id: str,
     stage1: List[Dict[str, Any]],
     stage2: List[Dict[str, Any]],
-    stage3: Dict[str, Any]
+    stage3: Dict[str, Any],
+    metadata: Dict[str, Any] = None
 ):
     """
     Add an assistant message with all 3 stages to a conversation.
@@ -141,6 +154,9 @@ def add_assistant_message(
         stage1: List of individual model responses
         stage2: List of model rankings
         stage3: Final synthesized response
+        metadata: label_to_model y aggregate_rankings. Se persiste para que al
+            reabrir una conversación se vean los nombres de los modelos y la
+            tabla de ranking, no solo "Response A/B/C/D".
     """
     conversation = get_conversation(conversation_id)
     if conversation is None:
@@ -150,7 +166,8 @@ def add_assistant_message(
         "role": "assistant",
         "stage1": stage1,
         "stage2": stage2,
-        "stage3": stage3
+        "stage3": stage3,
+        "metadata": metadata or {}
     })
 
     save_conversation(conversation)

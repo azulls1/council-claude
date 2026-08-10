@@ -1,166 +1,122 @@
-# CLAUDE.md - Technical Notes for LLM Council
+# CLAUDE.md — notas técnicas del Consejo
 
-This file contains technical details, architectural decisions, and important implementation notes for future development sessions.
+Notas de arquitectura y decisiones de diseño para sesiones futuras. Este archivo se carga en
+contexto al trabajar en el repo: **si contradice al código, el código manda y esta nota se
+corrige**.
 
-## Project Overview
+> Este fork se separó del original de karpathy en agosto de 2026. El original consultaba
+> modelos de varios proveedores vía OpenRouter, con clave de API y créditos. Aquí **todo
+> corre en local contra el binario de Claude Code, con la suscripción**. No hay OpenRouter,
+> no hay `.env`, no hay claves. El `README.md` sigue siendo el del original y describe el
+> montaje viejo — no lo tomes como referencia.
 
-LLM Council is a 3-stage deliberation system where multiple LLMs collaboratively answer user questions. The key innovation is anonymized peer review in Stage 2, preventing models from playing favorites.
+## Qué es
 
-## Architecture
+Un sistema de deliberación en tres etapas: varios asesores responden por separado, se
+evalúan entre sí **con las identidades ocultas**, y un presidente resuelve. La anonimización
+de la etapa 2 es lo que evita que se hagan favores.
 
-### Backend Structure (`backend/`)
+## Backend (`backend/`)
 
-**`config.py`**
-- Contains `COUNCIL_MODELS` (list of OpenRouter model identifiers)
-- Contains `CHAIRMAN_MODEL` (model that synthesizes final answer)
-- Uses environment variable `OPENROUTER_API_KEY` from `.env`
-- Backend runs on **port 8001** (NOT 8000 - user had another app on 8000)
+### `config.py` — quiénes son y cómo votan
 
-**`openrouter.py`**
-- `query_model()`: Single async model query
-- `query_models_parallel()`: Parallel queries using `asyncio.gather()`
-- Returns dict with 'content' and optional 'reasoning_details'
-- Graceful degradation: returns None on failure, continues with successful responses
+No hay una lista de modelos: hay una lista de **asesores**. Cada uno lleva `id`, `modelo` y
+`perfil`, y el perfil se inyecta como *system prompt*. Los cinco corren `cli/opus:high`: lo
+que los distingue es el ángulo, no el modelo.
 
-**`council.py`** - The Core Logic
-- `stage1_collect_responses()`: Parallel queries to all council models
-- `stage2_collect_rankings()`:
-  - Anonymizes responses as "Response A, B, C, etc."
-  - Creates `label_to_model` mapping for de-anonymization
-  - Prompts models to evaluate and rank (with strict format requirements)
-  - Returns tuple: (rankings_list, label_to_model_dict)
-  - Each ranking includes both raw text and `parsed_ranking` list
-- `stage3_synthesize_final()`: Chairman synthesizes from all responses + rankings
-- `parse_ranking_from_text()`: Extracts "FINAL RANKING:" section, handles both numbered lists and plain format
-- `calculate_aggregate_rankings()`: Computes average rank position across all peer evaluations
-
-**`storage.py`**
-- JSON-based conversation storage in `data/conversations/`
-- Each conversation: `{id, created_at, messages[]}`
-- Assistant messages contain: `{role, stage1, stage2, stage3}`
-- Note: metadata (label_to_model, aggregate_rankings) is NOT persisted to storage, only returned via API
-
-**`main.py`**
-- FastAPI app with CORS enabled for localhost:5173 and localhost:3000
-- POST `/api/conversations/{id}/message` returns metadata in addition to stages
-- Metadata includes: label_to_model mapping and aggregate_rankings
-
-### Frontend Structure (`frontend/src/`)
-
-**`App.jsx`**
-- Main orchestration: manages conversations list and current conversation
-- Handles message sending and metadata storage
-- Important: metadata is stored in the UI state for display but not persisted to backend JSON
-
-**`components/ChatInterface.jsx`**
-- Multiline textarea (3 rows, resizable)
-- Enter to send, Shift+Enter for new line
-- User messages wrapped in markdown-content class for padding
-
-**`components/Stage1.jsx`**
-- Tab view of individual model responses
-- ReactMarkdown rendering with markdown-content wrapper
-
-**`components/Stage2.jsx`**
-- **Critical Feature**: Tab view showing RAW evaluation text from each model
-- De-anonymization happens CLIENT-SIDE for display (models receive anonymous labels)
-- Shows "Extracted Ranking" below each evaluation so users can validate parsing
-- Aggregate rankings shown with average position and vote count
-- Explanatory text clarifies that boldface model names are for readability only
-
-**`components/Stage3.jsx`**
-- Final synthesized answer from chairman
-- Green-tinted background (#f0fff0) to highlight conclusion
-
-**Styling (`*.css`)**
-- Light mode theme (not dark mode)
-- Primary color: #4a90e2 (blue)
-- Global markdown styling in `index.css` with `.markdown-content` class
-- 12px padding on all markdown content to prevent cluttered appearance
-
-## Key Design Decisions
-
-### Stage 2 Prompt Format
-The Stage 2 prompt is very specific to ensure parseable output:
-```
-1. Evaluate each response individually first
-2. Provide "FINAL RANKING:" header
-3. Numbered list format: "1. Response C", "2. Response A", etc.
-4. No additional text after ranking section
+```python
+CONSEJO = [ {"id": "contrario", "modelo": "cli/opus:high", "perfil": _BASE + "…"}, … ]
+PRESIDENTE = {"id": "presidente", …}
+CRITERIOS  = {"contrario": "cuál resiste mejor un ataque…", …}
+MIEMBROS   = {…}   # derivado, no editar
 ```
 
-This strict format allows reliable parsing while still getting thoughtful evaluations.
+Formato del campo `modelo`: `cli/<modelo>[:<esfuerzo>]`, esfuerzo `low`…`max`.
 
-### De-anonymization Strategy
-- Models receive: "Response A", "Response B", etc.
-- Backend creates mapping: `{"Response A": "openai/gpt-5.1", ...}`
-- Frontend displays model names in **bold** for readability
-- Users see explanation that original evaluation used anonymous labels
-- This prevents bias while maintaining transparency
+**`CRITERIOS` es la corrección de diseño más importante del repo.** Cuando los cinco
+ordenaban por un criterio común —«precisión e interés»— votaban casi idéntico: siendo de la
+misma familia comparten el gusto por la prosa larga y estructurada. Con un eje propio por
+asesor la dispersión pasó de 3.4 a 1.0 puntos y salieron cinco órdenes distintos. **Al
+añadir un asesor hay que añadir su criterio**, o vota sin eje y se pierde la diversidad.
 
-### Error Handling Philosophy
-- Continue with successful responses if some models fail (graceful degradation)
-- Never fail the entire request due to single model failure
-- Log errors but don't expose to user unless all models fail
+### `modelos.py` — el cliente del CLI
 
-### UI/UX Transparency
-- All raw outputs are inspectable via tabs
-- Parsed rankings shown below raw text for validation
-- Users can verify system's interpretation of model outputs
-- This builds trust and allows debugging of edge cases
-
-## Important Implementation Details
-
-### Relative Imports
-All backend modules use relative imports (e.g., `from .config import ...`) not absolute imports. This is critical for Python's module system to work correctly when running as `python -m backend.main`.
-
-### Port Configuration
-- Backend: 8001 (changed from 8000 to avoid conflict)
-- Frontend: 5173 (Vite default)
-- Update both `backend/main.py` and `frontend/src/api.js` if changing
-
-### Markdown Rendering
-All ReactMarkdown components must be wrapped in `<div className="markdown-content">` for proper spacing. This class is defined globally in `index.css`.
-
-### Model Configuration
-Models are hardcoded in `backend/config.py`. Chairman can be same or different from council members. The current default is Gemini as chairman per user preference.
-
-## Common Gotchas
-
-1. **Module Import Errors**: Always run backend as `python -m backend.main` from project root, not from backend directory
-2. **CORS Issues**: Frontend must match allowed origins in `main.py` CORS middleware
-3. **Ranking Parse Failures**: If models don't follow format, fallback regex extracts any "Response X" patterns in order
-4. **Missing Metadata**: Metadata is ephemeral (not persisted), only available in API responses
-
-## Future Enhancement Ideas
-
-- Configurable council/chairman via UI instead of config file
-- Streaming responses instead of batch loading
-- Export conversations to markdown/PDF
-- Model performance analytics over time
-- Custom ranking criteria (not just accuracy/insight)
-- Support for reasoning models (o1, etc.) with special handling
-
-## Testing Notes
-
-Use `test_openrouter.py` to verify API connectivity and test different model identifiers before adding to council. The script tests both streaming and non-streaming modes.
-
-## Data Flow Summary
+Sustituyó a `openrouter.py`, que se borró. Lanza el binario de Claude Code por subproceso:
 
 ```
-User Query
-    ↓
-Stage 1: Parallel queries → [individual responses]
-    ↓
-Stage 2: Anonymize → Parallel ranking queries → [evaluations + parsed rankings]
-    ↓
-Aggregate Rankings Calculation → [sorted by avg position]
-    ↓
-Stage 3: Chairman synthesis with full context
-    ↓
-Return: {stage1, stage2, stage3, metadata}
-    ↓
-Frontend: Display with tabs + validation UI
+claude -p --model <m> --strict-mcp-config --disallowedTools <csv> [--effort <e>]
+       [--system-prompt <perfil>] -- <prompt>
 ```
 
-The entire flow is async/parallel where possible to minimize latency.
+Tres detalles que costaron encontrarse:
+
+1. **`--disallowedTools` es variádico**: sin el `--` terminador se traga las palabras del
+   prompt. Va como **una sola cadena separada por comas**, y el `--` es obligatorio.
+2. **`cwd` apunta a un directorio temporal vacío**, no al repo. Si no, el CLI descubre este
+   mismo `CLAUDE.md` y contamina las respuestas — un asesor llegó a hablar de «la etapa 2
+   del pipeline» cuando se le preguntó por tableros de ERP.
+3. **`--bare` no sirve**: fuerza autenticación por `ANTHROPIC_API_KEY` y rompe la
+   suscripción. Por eso se usa `--strict-mcp-config` en su lugar.
+
+### `council.py` — las tres etapas
+
+- `stage1_collect_responses()` — consultas en paralelo a los cinco asesores.
+- `stage2_collect_rankings()` — anonimiza como «Response A, B, C…», construye
+  `label_to_model`, y **arma un prompt distinto por asesor** con su criterio de `CRITERIOS`.
+  Pide tres cosas: evaluar, **impugnar** y ordenar. Incluye el aviso *«una de las respuestas
+  puede ser tuya; si la reconoces, no la favorezcas por eso»*.
+- `parse_impugnaciones()` — extrae las líneas `Response X · "frase" · motivo`.
+- `stage3_synthesize_final()` — el presidente recibe todo, agrupado por impugnación. Su
+  encargo es **resolver, no resumir**, y cerrar con «Hechos asumidos sin verificar».
+- `calculate_aggregate_rankings()` — posición media de cada asesor entre todos los votos.
+
+### `storage.py` y `main.py`
+
+JSON en `data/conversations/`. `add_assistant_message` recibe y persiste **`metadata`**
+—`label_to_model` y `aggregate_rankings`—. Antes no lo hacía y al reabrir cualquier
+conversación se perdían la desanonimización y el ranking agregado; el archivo quedaba
+mostrando «Response A» sin forma de saber quién era.
+
+Backend en **8001** (el 8000 estaba ocupado). Frontend en 5173.
+
+## Frontend (`frontend/src/`)
+
+- `Icons.jsx` — SVG en línea, sin dependencias de iconos.
+- `Markdown.jsx` — `react-markdown` **con `remark-gfm`**; sin él las tablas no se
+  renderizan. Soporta bloques ```mermaid.
+- `models.js` — `nombreCorto`, `proveedor`, `colorDe`, `estiloDe`: un color estable por
+  asesor, usado en badges, pestañas y barras.
+- `Stage2.jsx` — podio agregado, pestaña por asesor, **impugnaciones en rojo** y el orden
+  que interpretó el parser, para poder validarlo.
+- `App.jsx` — enlace profundo por `?c=<id>`.
+
+La desanonimización ocurre **en el cliente y solo para mostrar**: los modelos siempre
+vieron etiquetas anónimas.
+
+## Cosas que verificar antes de creerlas
+
+- **Lo que el presidente afirme sobre la propia corrida.** Dijo que la anonimización «falló
+  al 100 %»; al revisarlo fueron **2 de 5** los que hicieron atribuciones explícitas
+  letra→rol. La fuga es real pero no total.
+- **Que un asesor devuelva «falló»** suele ser timeout del CLI, no un error de código. El
+  consejo continúa con los demás por diseño.
+
+## Deuda conocida
+
+- `README.md` es el del repo original y describe el montaje con OpenRouter.
+- `pyproject.toml` arrastra `httpx` y `python-dotenv`, que ya **no se importan en ninguna
+  parte** desde que se borró `openrouter.py`.
+- `main.py` en la raíz es el stub de `uv init` («Hello from llm-council!»), sin uso.
+- Los asesores no tienen herramientas y corren en un directorio vacío: **no pueden leer
+  archivos ni buscar en internet**. Para eso, subagentes.
+
+## Flujo
+
+```
+Consulta
+  ↓ Etapa 1 · cinco respuestas en paralelo
+  ↓ Etapa 2 · anonimizar → cada asesor evalúa con su propio criterio → impugna → ordena
+  ↓ Ranking agregado
+  ↓ Etapa 3 · el presidente resuelve las contradicciones
+Devuelve {stage1, stage2, stage3, metadata} → se persiste completo
+```

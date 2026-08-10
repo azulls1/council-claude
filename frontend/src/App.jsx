@@ -6,7 +6,10 @@ import './App.css';
 
 function App() {
   const [conversations, setConversations] = useState([]);
-  const [currentConversationId, setCurrentConversationId] = useState(null);
+  // Se puede abrir una conversación directa con ?c=<id>, para marcarla o compartir el enlace
+  const [currentConversationId, setCurrentConversationId] = useState(
+    () => new URLSearchParams(window.location.search).get('c')
+  );
   const [currentConversation, setCurrentConversation] = useState(null);
   const [isLoading, setIsLoading] = useState(false);
 
@@ -21,6 +24,22 @@ function App() {
       loadConversation(currentConversationId);
     }
   }, [currentConversationId]);
+
+  // Mantiene la URL en sincronía con lo que se está viendo
+  useEffect(() => {
+    const url = new URL(window.location);
+    if (currentConversationId) url.searchParams.set('c', currentConversationId);
+    else url.searchParams.delete('c');
+    window.history.replaceState({}, '', url);
+  }, [currentConversationId]);
+
+  // Permite volver atrás con el botón del navegador
+  useEffect(() => {
+    const alVolver = () =>
+      setCurrentConversationId(new URLSearchParams(window.location.search).get('c'));
+    window.addEventListener('popstate', alVolver);
+    return () => window.removeEventListener('popstate', alVolver);
+  }, []);
 
   const loadConversations = async () => {
     try {
@@ -193,6 +212,7 @@ function App() {
         conversation={currentConversation}
         onSendMessage={handleSendMessage}
         isLoading={isLoading}
+        onNewConversation={handleNewConversation}
       />
     </div>
   );

@@ -1,153 +1,185 @@
-.stage2 {
-  background: #fafafa;
+/* Hereda la estructura de .stage desde Stage1.css */
+
+.sub-title {
+  margin: 4px 16px 0;
+  font-size: 11.5px;
+  font-weight: 700;
+  letter-spacing: .06em;
+  text-transform: uppercase;
+  color: var(--gris-claro);
+  padding-top: 14px;
+  border-top: 1px solid var(--linea-suave);
 }
 
-.stage2 h4 {
-  margin: 20px 0 8px 0;
-  color: #333;
-  font-size: 14px;
-  font-weight: 600;
+/* ── podio agregado ─────────────────────────────────── */
+.podio {
+  margin: 14px 16px 0;
+  border: 1px solid var(--linea);
+  border-radius: var(--radio-sm);
+  overflow: hidden;
+  background: var(--fondo-sutil);
 }
 
-.stage2 h4:first-of-type {
-  margin-top: 0;
-}
-
-.stage-description {
-  margin: 0 0 12px 0;
-  color: #666;
-  font-size: 13px;
-  line-height: 1.5;
-}
-
-.aggregate-rankings {
-  background: #f0f7ff;
-  padding: 16px;
-  border-radius: 8px;
-  margin-bottom: 20px;
-  border: 2px solid #d0e7ff;
-}
-
-.aggregate-rankings h4 {
-  margin: 0 0 12px 0;
-  color: #2a7ae2;
-  font-size: 15px;
-}
-
-.aggregate-list {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-}
-
-.aggregate-item {
+.podio-head {
   display: flex;
   align-items: center;
-  gap: 12px;
-  padding: 10px;
-  background: #ffffff;
-  border-radius: 6px;
-  border: 1px solid #d0e7ff;
-}
-
-.rank-position {
-  color: #2a7ae2;
-  font-weight: 700;
-  font-size: 16px;
-  min-width: 35px;
-}
-
-.rank-model {
-  flex: 1;
-  color: #333;
-  font-family: monospace;
-  font-size: 14px;
-  font-weight: 500;
-}
-
-.rank-score {
-  color: #666;
-  font-size: 13px;
-  font-family: monospace;
-}
-
-.stage2 .tabs {
-  display: flex;
   gap: 8px;
-  margin-bottom: 16px;
-  flex-wrap: wrap;
+  padding: 9px 13px;
+  border-bottom: 1px solid var(--linea);
+  font-size: 12.5px;
+  font-weight: 640;
+  color: #b45309;
+  background: #fffcf3;
+}
+.podio-head small {
+  margin-left: auto;
+  font-weight: 400;
+  font-size: 11px;
+  color: var(--gris-claro);
 }
 
-.stage2 .tab {
-  padding: 8px 16px;
-  background: #ffffff;
-  border: 1px solid #d0d0d0;
-  border-radius: 6px 6px 0 0;
-  color: #666;
-  cursor: pointer;
-  font-size: 14px;
-  transition: all 0.2s;
-}
+.podio-lista { list-style: none; margin: 0; padding: 6px; }
 
-.stage2 .tab:hover {
-  background: #f0f0f0;
-  color: #333;
-  border-color: #4a90e2;
-}
-
-.stage2 .tab.active {
-  background: #ffffff;
-  color: #4a90e2;
-  border-color: #4a90e2;
-  border-bottom-color: #ffffff;
-  font-weight: 600;
-}
-
-.stage2 .tab-content {
-  background: #ffffff;
-  padding: 16px;
+.podio-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 7px 8px;
   border-radius: 6px;
-  border: 1px solid #e0e0e0;
-  margin-bottom: 20px;
+}
+.podio-item:nth-child(odd) { background: rgba(255,255,255,.6); }
+
+.podio-pos {
+  width: 20px; height: 20px;
+  display: grid; place-items: center;
+  border-radius: 50%;
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--gris);
+  background: var(--fondo);
+  border: 1px solid var(--linea);
+  flex-shrink: 0;
+}
+.podio-item:first-child .podio-pos {
+  color: #b45309;
+  background: #fef3c7;
+  border-color: #fcd34d;
 }
 
-.ranking-model {
-  color: #888;
+.podio-barra {
+  flex: 1;
+  min-width: 40px;
+  height: 6px;
+  border-radius: 999px;
+  background: #e6e9ed;
+  overflow: hidden;
+}
+.podio-relleno {
+  height: 100%;
+  border-radius: 999px;
+  background: var(--m-fuerte, var(--acento));
+  opacity: .75;
+}
+
+.podio-cifra {
   font-size: 12px;
-  font-family: monospace;
-  margin-bottom: 12px;
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+  color: var(--tinta);
+  min-width: 34px;
+  text-align: right;
+}
+.podio-votos { font-size: 11px; color: var(--gris-claro); white-space: nowrap; }
+
+/* ── orden extraído ─────────────────────────────────── */
+.orden-extraido {
+  margin-top: 14px;
+  padding: 11px 13px;
+  border: 1px dashed var(--linea);
+  border-radius: var(--radio-sm);
+  background: var(--fondo-sutil);
 }
 
-.ranking-content {
-  color: #333;
-  line-height: 1.6;
-  font-size: 14px;
+.orden-label {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: .05em;
+  text-transform: uppercase;
+  color: var(--gris-claro);
+  margin-bottom: 8px;
 }
 
-.parsed-ranking {
-  margin-top: 16px;
-  padding-top: 16px;
-  border-top: 2px solid #e0e0e0;
+.orden-lista {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
 }
+.orden-lista li { display: inline-flex; align-items: center; gap: 5px; }
 
-.parsed-ranking strong {
-  color: #2a7ae2;
-  font-size: 13px;
+.orden-num {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--gris-claro);
+  font-variant-numeric: tabular-nums;
 }
-
-.parsed-ranking ol {
-  margin: 8px 0 0 0;
-  padding-left: 24px;
-  color: #333;
-}
-
-.parsed-ranking li {
-  margin: 4px 0;
-  font-family: monospace;
-  font-size: 13px;
-}
-
-.rank-count {
-  color: #999;
+.orden-crudo {
   font-size: 12px;
+  color: var(--gris);
+  padding: 3px 8px;
+  border-radius: 999px;
+  background: var(--fondo);
+  border: 1px solid var(--linea);
 }
+
+.pie-nota {
+  margin: 0;
+  padding: 11px 16px 14px;
+  font-size: 11.7px;
+  line-height: 1.55;
+  color: var(--gris-claro);
+  border-top: 1px solid var(--linea-suave);
+}
+
+/* ── impugnaciones: afirmaciones que un asesor considera falsas ─────── */
+.impugnaciones {
+  margin-top: 14px;
+  border: 1px solid #f3d3ce;
+  border-radius: var(--radio-sm);
+  overflow: hidden;
+  background: #fffbfa;
+}
+
+.impug-label {
+  padding: 7px 12px;
+  border-bottom: 1px solid #f7e0dc;
+  background: var(--rojo-suave);
+  color: var(--rojo);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: .04em;
+  text-transform: uppercase;
+}
+
+.impug-lista { list-style: none; margin: 0; padding: 8px 10px; }
+
+.impug-lista li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 7px;
+  padding: 6px 2px;
+  font-size: 13px;
+  line-height: 1.5;
+  border-bottom: 1px solid #f6eae8;
+}
+.impug-lista li:last-child { border-bottom: 0; }
+
+.impug-cita {
+  font-style: italic;
+  color: var(--tinta);
+  quotes: '«' '»';
+}
+.impug-motivo { color: var(--gris); flex: 1; min-width: 180px; }

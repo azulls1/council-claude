@@ -1,8 +1,9 @@
 """3-stage LLM Council orchestration."""
 
+import asyncio
 from typing import List, Dict, Any, Tuple
-from .openrouter import query_models_parallel, query_model
-from .config import COUNCIL_MODELS, CHAIRMAN_MODEL
+from .modelos import query_models_parallel, query_model
+from .config import COUNCIL_MODELS, CHAIRMAN_MODEL, TITLE_MODEL, CRITERIOS
 
 
 async def stage1_collect_responses(user_query: str) -> List[Dict[str, Any]]:
@@ -61,41 +62,73 @@ async def stage2_collect_rankings(
         for label, result in zip(labels, stage1_results)
     ])
 
-    ranking_prompt = f"""You are evaluating different responses to the following question:
+    def prompt_para(miembro_id):
+        """Cada asesor evalúa por SU criterio, no por uno común.
 
-Question: {user_query}
+        Pedirles a todos que ordenen «por precisión e interés» produce unanimidad:
+        siendo de la misma familia comparten el gusto por la prosa larga y estructurada.
+        El único voto que rompió la unanimidad en las pruebas fue el del asesor cuyo
+        perfil imponía otro eje de puntuación. De ahí que el criterio sea por miembro.
+        """
+        criterio = CRITERIOS.get(
+            miembro_id,
+            "cuál responde mejor la consulta, por precisión y utilidad",
+        )
+        return f"""Estás evaluando respuestas distintas a esta consulta:
 
-Here are the responses from different models (anonymized):
+CONSULTA: {user_query}
+
+RESPUESTAS (de otros asesores, con las identidades ocultas):
 
 {responses_text}
 
-Your task:
-1. First, evaluate each response individually. For each response, explain what it does well and what it does poorly.
-2. Then, at the very end of your response, provide a final ranking.
+Tu tarea, en tres partes:
 
-IMPORTANT: Your final ranking MUST be formatted EXACTLY as follows:
-- Start with the line "FINAL RANKING:" (all caps, with colon)
-- Then list the responses from best to worst as a numbered list
-- Each line should be: number, period, space, then ONLY the response label (e.g., "1. Response A")
-- Do not add any other text or explanations in the ranking section
+1. **Evalúa** cada respuesta desde tu propio criterio, que es este: **{criterio}**.
+   No la juzgues por lo bien escrita que esté ni por su extensión. Di qué aporta y qué
+   falla **en tu eje**; si una respuesta no dice nada relevante para tu criterio, dilo.
 
-Example of the correct format for your ENTIRE response:
+2. **Impugna.** Señala las afirmaciones concretas de otras respuestas que consideres
+   **falsas, no sostenidas o incompatibles entre sí**. Cita la frase y di por qué. Esto
+   vale más que el orden: una impugnación se sostiene o se cae, y el presidente la puede
+   resolver. Si no tienes ninguna, escribe «sin impugnaciones» y ya.
 
-Response A provides good detail on X but misses Y...
-Response B is accurate but lacks depth on Z...
-Response C offers the most comprehensive answer...
+3. **Ordena** las respuestas según tu criterio.
+
+Una de las respuestas puede ser tuya. Si la reconoces, **no la favorezcas por eso**;
+juzga el texto, no la autoría.
+
+IMPORTANTE: las dos últimas partes llevan formato exacto.
+
+Primero, las impugnaciones, tras una línea con "IMPUGNACIONES:" — una por línea, con el
+formato `Response X · "frase citada" · por qué se cae`.
+
+Después, el orden, tras una línea con "FINAL RANKING:" — de mejor a peor, lista numerada,
+cada línea con número, punto, espacio y SOLO la etiqueta. Sin texto adicional al final.
+
+Ejemplo del formato de tu respuesta COMPLETA:
+
+Response A aporta X en mi eje, pero falla en Y…
+Response B no dice nada relevante para lo que a mí me toca evaluar…
+Response C es la que mejor resiste desde mi criterio…
+
+IMPUGNACIONES:
+Response A · "esto siempre ocurre así" · es un absoluto sin respaldo; basta un contraejemplo
+Response B · "el costo es despreciable" · no da cifra y contradice lo que dice Response D
 
 FINAL RANKING:
 1. Response C
 2. Response A
 3. Response B
 
-Now provide your evaluation and ranking:"""
+Ahora escribe tu evaluación, tus impugnaciones y tu orden:"""
 
-    messages = [{"role": "user", "content": ranking_prompt}]
-
-    # Get rankings from all council models in parallel
-    responses = await query_models_parallel(COUNCIL_MODELS, messages)
+    # Cada miembro recibe un prompt distinto → no se puede usar query_models_parallel
+    resultados = await asyncio.gather(*(
+        query_model(mid, [{"role": "user", "content": prompt_para(mid)}])
+        for mid in COUNCIL_MODELS
+    ))
+    responses = dict(zip(COUNCIL_MODELS, resultados))
 
     # Format results
     stage2_results = []
@@ -106,7 +139,8 @@ Now provide your evaluation and ranking:"""
             stage2_results.append({
                 "model": model,
                 "ranking": full_text,
-                "parsed_ranking": parsed
+                "parsed_ranking": parsed,
+                "impugnaciones": parse_impugnaciones(full_text, label_to_model),
             })
 
     return stage2_results, label_to_model
@@ -139,22 +173,47 @@ async def stage3_synthesize_final(
         for result in stage2_results
     ])
 
-    chairman_prompt = f"""You are the Chairman of an LLM Council. Multiple AI models have provided responses to a user's question, and then ranked each other's responses.
+    # Las impugnaciones, agrupadas: es el material con el que se resuelve, no el ranking
+    impugnaciones = []
+    for r in stage2_results:
+        for i in r.get("impugnaciones") or []:
+            contra = i.get("contra") or "—"
+            cita = f'«{i["cita"]}» ' if i.get("cita") else ""
+            impugnaciones.append(f"- {r['model']} impugna a {contra}: {cita}{i['motivo']}")
+    impugnaciones_texto = "\n".join(impugnaciones) or "(ninguna)"
 
-Original Question: {user_query}
+    chairman_prompt = f"""Eres el presidente del consejo. Cinco asesores con ángulos distintos
+respondieron a la consulta, después se evaluaron entre sí —cada uno con su propio criterio— y
+señalaron las afirmaciones ajenas que consideran falsas o no sostenidas.
 
-STAGE 1 - Individual Responses:
+CONSULTA: {user_query}
+
+═══ ETAPA 1 · respuestas de cada asesor ═══
 {stage1_text}
 
-STAGE 2 - Peer Rankings:
+═══ ETAPA 2 · evaluaciones cruzadas ═══
 {stage2_text}
 
-Your task as Chairman is to synthesize all of this information into a single, comprehensive, accurate answer to the user's original question. Consider:
-- The individual responses and their insights
-- The peer rankings and what they reveal about response quality
-- Any patterns of agreement or disagreement
+═══ IMPUGNACIONES · afirmaciones que un asesor considera falsas o no sostenidas ═══
+{impugnaciones_texto}
 
-Provide a clear, well-reasoned final answer that represents the council's collective wisdom:"""
+Tu tarea es **resolver**, no resumir:
+
+- **Empieza por las impugnaciones.** Cada una se sostiene o se cae; dilo y razona por qué.
+  Son más informativas que el orden, porque son verificables.
+- **Cuando dos asesores se contradigan, decide cuál tiene razón.** No promedies.
+- **Rescata el hallazgo valioso aunque venga del asesor peor evaluado**, y nómbralo.
+- **Descarta lo que no se sostenga, por su nombre**, para que no vuelva a aparecer.
+- Trata los rankings como señal débil: cada asesor ordenó por un eje distinto, así que la
+  discrepancia entre ellos es esperada y no indica error.
+- Responde con la estructura que el usuario haya pedido; si no pidió ninguna, la que convenga.
+
+**Cierra siempre con una sección titulada «Hechos asumidos sin verificar»**: enumera las
+afirmaciones de tu conclusión que dependen de datos que nadie pudo comprobar —el consejo no
+tiene herramientas, no lee archivos ni busca nada, solo el texto de la consulta—. Si esa
+sección sale vacía en una consulta técnica, revisa: probablemente se te pasó algo.
+
+Ahora escribe la resolución del consejo:"""
 
     messages = [{"role": "user", "content": chairman_prompt}]
 
@@ -172,6 +231,48 @@ Provide a clear, well-reasoned final answer that represents the council's collec
         "model": CHAIRMAN_MODEL,
         "response": response.get('content', '')
     }
+
+
+def parse_impugnaciones(texto: str, label_to_model: Dict[str, str]) -> List[Dict[str, str]]:
+    """Extrae las impugnaciones del bloque IMPUGNACIONES:.
+
+    Formato esperado por línea:  Response X · "frase" · por qué se cae
+    Se tolera que falte alguna parte; lo que no se pueda separar va entero en 'motivo'.
+    """
+    import re
+
+    if "IMPUGNACIONES:" not in texto:
+        return []
+
+    bloque = texto.split("IMPUGNACIONES:", 1)[1]
+    bloque = bloque.split("FINAL RANKING:", 1)[0]
+
+    fuera = []
+    for linea in bloque.splitlines():
+        linea = linea.strip().lstrip("-*• ").strip()
+        if not linea or linea.lower().startswith("sin impugnacion"):
+            continue
+
+        etiqueta = None
+        m = re.match(r"(Response [A-Z])\s*[·|:\-–—]\s*(.*)", linea, re.I)
+        if m:
+            etiqueta = m.group(1).title()
+            linea = m.group(2)
+
+        partes = [p.strip().strip('"“”') for p in re.split(r"\s+[·|]\s+", linea, maxsplit=1)]
+        cita = partes[0] if len(partes) > 1 else ""
+        motivo = partes[1] if len(partes) > 1 else partes[0]
+
+        if not motivo:
+            continue
+
+        fuera.append({
+            "contra": label_to_model.get(etiqueta, etiqueta) if etiqueta else None,
+            "cita": cita,
+            "motivo": motivo,
+        })
+
+    return fuera
 
 
 def parse_ranking_from_text(ranking_text: str) -> List[str]:
@@ -274,8 +375,9 @@ Title:"""
 
     messages = [{"role": "user", "content": title_prompt}]
 
-    # Use gemini-2.5-flash for title generation (fast and cheap)
-    response = await query_model("google/gemini-2.5-flash", messages, timeout=30.0)
+    # Modelo rápido para el título. Se usa el CLI local (gratis) por defecto;
+    # cámbialo por un id de OpenRouter si prefieres pagarlo.
+    response = await query_model(TITLE_MODEL, messages, timeout=60.0)
 
     if response is None:
         # Fallback to a generic title

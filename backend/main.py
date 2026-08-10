@@ -111,7 +111,8 @@ async def send_message(conversation_id: str, request: SendMessageRequest):
         conversation_id,
         stage1_results,
         stage2_results,
-        stage3_result
+        stage3_result,
+        metadata
     )
 
     # Return the complete response with metadata
@@ -174,7 +175,8 @@ async def send_message_stream(conversation_id: str, request: SendMessageRequest)
                 conversation_id,
                 stage1_results,
                 stage2_results,
-                stage3_result
+                stage3_result,
+                metadata
             )
 
             # Send completion event
@@ -196,4 +198,7 @@ async def send_message_stream(conversation_id: str, request: SendMessageRequest)
 
 if __name__ == "__main__":
     import uvicorn
-    uvicorn.run(app, host="0.0.0.0", port=8001)
+    # Solo por loopback. Con 0.0.0.0 la API queda expuesta a toda la red a la que
+    # esté conectada la Mac —oficina, hotel, café— sin autenticación de ningún tipo:
+    # cualquiera podría leer las conversaciones guardadas.
+    uvicorn.run(app, host="127.0.0.1", port=8001)

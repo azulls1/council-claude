@@ -1,36 +1,56 @@
 import { useState } from 'react';
-import ReactMarkdown from 'react-markdown';
+import Markdown from './Markdown';
+import { IconVoices } from './Icons';
+import { nombreCorto, proveedor, estiloDe } from '../models';
 import './Stage1.css';
 
 export default function Stage1({ responses }) {
-  const [activeTab, setActiveTab] = useState(0);
+  const [activa, setActiva] = useState(0);
 
-  if (!responses || responses.length === 0) {
-    return null;
-  }
+  if (!responses || responses.length === 0) return null;
+
+  const actual = responses[activa];
 
   return (
-    <div className="stage stage1">
-      <h3 className="stage-title">Stage 1: Individual Responses</h3>
+    <section className="stage stage1">
+      <header className="stage-head">
+        <span className="stage-icon"><IconVoices /></span>
+        <div>
+          <h3 className="stage-title">Etapa 1 · Opiniones independientes</h3>
+          <p className="stage-sub">
+            Cada modelo respondió por separado, sin ver lo que dijeron los demás.
+          </p>
+        </div>
+        <span className="stage-count">{responses.length} respuestas</span>
+      </header>
 
-      <div className="tabs">
-        {responses.map((resp, index) => (
+      <div className="tabs" role="tablist">
+        {responses.map((r, i) => (
           <button
-            key={index}
-            className={`tab ${activeTab === index ? 'active' : ''}`}
-            onClick={() => setActiveTab(index)}
+            key={i}
+            role="tab"
+            aria-selected={activa === i}
+            className={`tab ${activa === i ? 'active' : ''}`}
+            style={estiloDe(r.model)}
+            onClick={() => setActiva(i)}
           >
-            {resp.model.split('/')[1] || resp.model}
+            <span className="punto" />
+            {nombreCorto(r.model)}
           </button>
         ))}
       </div>
 
-      <div className="tab-content">
-        <div className="model-name">{responses[activeTab].model}</div>
-        <div className="response-text markdown-content">
-          <ReactMarkdown>{responses[activeTab].response}</ReactMarkdown>
+      <div className="tab-content" key={activa}>
+        <div className="respuesta-head">
+          <span className="badge-modelo" style={estiloDe(actual.model)}>
+            <span className="punto" />
+            {nombreCorto(actual.model)}
+          </span>
+          <span className="proveedor">{proveedor(actual.model)}</span>
+          <span className="largo">{(actual.response || '').length} caracteres</span>
         </div>
+        <Markdown>{actual.response}</Markdown>
       </div>
-    </div>
+    </section>
   );
 }

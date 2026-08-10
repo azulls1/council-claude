@@ -1,5 +1,15 @@
-import { useState, useEffect } from 'react';
+import { IconCouncil, IconPlus, IconChat } from './Icons';
 import './Sidebar.css';
+
+function cuando(iso) {
+  if (!iso) return '';
+  const d = new Date(iso);
+  const hoy = new Date();
+  const mismoDia = d.toDateString() === hoy.toDateString();
+  return mismoDia
+    ? d.toLocaleTimeString('es-MX', { hour: '2-digit', minute: '2-digit' })
+    : d.toLocaleDateString('es-MX', { day: 'numeric', month: 'short' });
+}
 
 export default function Sidebar({
   conversations,
@@ -8,36 +18,47 @@ export default function Sidebar({
   onNewConversation,
 }) {
   return (
-    <div className="sidebar">
+    <aside className="sidebar">
       <div className="sidebar-header">
-        <h1>LLM Council</h1>
-        <button className="new-conversation-btn" onClick={onNewConversation}>
-          + New Conversation
+        <div className="marca">
+          <span className="marca-icono"><IconCouncil size={22} /></span>
+          <div>
+            <h1>Consejo de modelos</h1>
+            <span className="marca-sub">deliberación en tres etapas</span>
+          </div>
+        </div>
+        <button className="nueva-btn" onClick={onNewConversation}>
+          <IconPlus />
+          Nueva consulta
         </button>
       </div>
 
-      <div className="conversation-list">
+      <nav className="conversation-list">
         {conversations.length === 0 ? (
-          <div className="no-conversations">No conversations yet</div>
+          <div className="vacio">
+            <IconChat size={22} />
+            <span>Todavía no hay consultas</span>
+          </div>
         ) : (
-          conversations.map((conv) => (
-            <div
-              key={conv.id}
-              className={`conversation-item ${
-                conv.id === currentConversationId ? 'active' : ''
-              }`}
-              onClick={() => onSelectConversation(conv.id)}
+          conversations.map((c) => (
+            <button
+              key={c.id}
+              className={`conversation-item ${c.id === currentConversationId ? 'active' : ''}`}
+              onClick={() => onSelectConversation(c.id)}
             >
-              <div className="conversation-title">
-                {conv.title || 'New Conversation'}
-              </div>
-              <div className="conversation-meta">
-                {conv.message_count} messages
-              </div>
-            </div>
+              <span className="conversation-title">{c.title || 'Sin título'}</span>
+              <span className="conversation-meta">
+                {c.message_count} mensajes
+                {c.created_at && <><span className="sep">·</span>{cuando(c.created_at)}</>}
+              </span>
+            </button>
           ))
         )}
-      </div>
-    </div>
+      </nav>
+
+      <footer className="sidebar-footer">
+        Corre en tu equipo · las conversaciones se guardan en <code>data/</code>
+      </footer>
+    </aside>
   );
 }
