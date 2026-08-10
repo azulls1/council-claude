@@ -1,0 +1,106 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 540" width="1200" height="540" role="img" aria-label="council-claude — five advisors deliberate, a chairman resolves">
+  <title>council-claude</title>
+
+  <style>
+    .t      { font-family: ui-sans-serif, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
+    .titulo { font-size: 62px; font-weight: 800; letter-spacing: -1.5px; fill: #2b2b2b; }
+    .sub    { font-size: 21px; font-weight: 500; fill: #7d7d85; letter-spacing: .2px; }
+    .rol    { font-size: 16px; font-weight: 650; fill: #5f5f68; }
+    .nota   { font-size: 14px; font-weight: 500; fill: #9a9aa2; }
+    .anillo { fill: none; stroke-width: 2.5; opacity: .9; }
+    .flujo  { fill: none; stroke-width: 2.4; opacity: .55; stroke-linecap: round; }
+
+    @media (prefers-color-scheme: dark) {
+      .titulo { fill: #f0f0f2; }
+      .sub    { fill: #9b9ba6; }
+      .rol    { fill: #c4c4cf; }
+      .nota   { fill: #7c7c88; }
+    }
+
+    .pulso { animation: lat 3.4s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
+    @keyframes lat { 0%,100% { transform: scale(1); opacity:.85 } 50% { transform: scale(1.09); opacity:1 } }
+
+    .a1 { animation-delay: 0s }    .a2 { animation-delay: .28s }
+    .a3 { animation-delay: .56s }  .a4 { animation-delay: .84s }
+    .a5 { animation-delay: 1.12s }
+
+    .corre { stroke-dasharray: 9 13; animation: fluye 2.6s linear infinite; }
+    @keyframes fluye { to { stroke-dashoffset: -44 } }
+
+    .respira { animation: resp 4.6s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
+    @keyframes resp { 0%,100% { transform: scale(1) } 50% { transform: scale(1.05) } }
+
+    @media (prefers-reduced-motion: reduce) {
+      .pulso, .corre, .respira { animation: none }
+    }
+  </style>
+
+  <defs>
+    <radialGradient id="halo" cx="50%" cy="50%" r="50%">
+      <stop offset="55%" stop-color="#c98a5a" stop-opacity=".22"/>
+      <stop offset="100%" stop-color="#c98a5a" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+
+  <text class="t titulo" x="600" y="72"  text-anchor="middle">council-claude</text>
+  <text class="t sub"    x="600" y="110" text-anchor="middle">Cinco asesores deliberan. Un presidente resuelve.</text>
+
+  <!-- caminos de cada asesor hacia el presidente -->
+  <g class="flujo">
+    <path class="corre" stroke="#d2694a" d="M365 384 Q 470 452 600 470"/>
+    <path class="corre" stroke="#4f9d7e" style="animation-delay:.35s" d="M457 275 Q 505 400 600 470"/>
+    <path class="corre" stroke="#c9a227" style="animation-delay:.7s"  d="M600 230 L 600 470"/>
+    <path class="corre" stroke="#4a86b8" style="animation-delay:1.05s" d="M743 275 Q 695 400 600 470"/>
+    <path class="corre" stroke="#8d6bb0" style="animation-delay:1.4s"  d="M835 384 Q 730 452 600 470"/>
+  </g>
+
+  <!-- asesores -->
+  <g class="t">
+    <g class="pulso a1">
+      <circle cx="365" cy="384" r="31" fill="#d2694a" fill-opacity=".14"/>
+      <circle class="anillo" cx="365" cy="384" r="31" stroke="#d2694a"/>
+      <text x="365" y="391" text-anchor="middle" font-size="25">🔨</text>
+    </g>
+    <text class="rol" x="365" y="443" text-anchor="middle">contrario</text>
+
+    <g class="pulso a2">
+      <circle cx="457" cy="275" r="31" fill="#4f9d7e" fill-opacity=".14"/>
+      <circle class="anillo" cx="457" cy="275" r="31" stroke="#4f9d7e"/>
+      <text x="457" y="282" text-anchor="middle" font-size="25">🧩</text>
+    </g>
+    <text class="rol" x="457" y="232" text-anchor="middle">primeros principios</text>
+
+    <g class="pulso a3">
+      <circle cx="600" cy="230" r="31" fill="#c9a227" fill-opacity=".14"/>
+      <circle class="anillo" cx="600" cy="230" r="31" stroke="#c9a227"/>
+      <text x="600" y="237" text-anchor="middle" font-size="25">🌱</text>
+    </g>
+    <text class="rol" x="600" y="187" text-anchor="middle">expansionista</text>
+
+    <g class="pulso a4">
+      <circle cx="743" cy="275" r="31" fill="#4a86b8" fill-opacity=".14"/>
+      <circle class="anillo" cx="743" cy="275" r="31" stroke="#4a86b8"/>
+      <text x="743" y="282" text-anchor="middle" font-size="25">🧭</text>
+    </g>
+    <text class="rol" x="743" y="232" text-anchor="middle">forastero</text>
+
+    <g class="pulso a5">
+      <circle cx="835" cy="384" r="31" fill="#8d6bb0" fill-opacity=".14"/>
+      <circle class="anillo" cx="835" cy="384" r="31" stroke="#8d6bb0"/>
+      <text x="835" y="391" text-anchor="middle" font-size="25">⚙️</text>
+    </g>
+    <text class="rol" x="835" y="443" text-anchor="middle">ejecutor</text>
+  </g>
+
+  <!-- presidente -->
+  <g class="t">
+    <circle cx="600" cy="470" r="78" fill="url(#halo)" class="respira"/>
+    <g class="respira">
+      <circle cx="600" cy="470" r="41" fill="#c98a5a" fill-opacity=".16"/>
+      <circle class="anillo" cx="600" cy="470" r="41" stroke="#c98a5a" stroke-width="3"/>
+      <text x="600" y="479" text-anchor="middle" font-size="31">⚖️</text>
+    </g>
+    <text class="rol" x="702" y="466" font-size="17">presidente</text>
+    <text class="nota" x="702" y="487">no resume: decide</text>
+  </g>
+</svg>
