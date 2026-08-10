@@ -43,7 +43,7 @@
   </defs>
 
   <text class="t titulo" x="600" y="72"  text-anchor="middle">council-claude</text>
-  <text class="t sub"    x="600" y="110" text-anchor="middle">Cinco asesores deliberan. Un presidente resuelve.</text>
+  <text class="t sub"    x="600" y="110" text-anchor="middle">Five advisors deliberate. A chairman resolves.</text>
 
   <!-- caminos de cada asesor hacia el presidente -->
   <g class="flujo">
@@ -101,6 +101,6 @@
       <text x="600" y="479" text-anchor="middle" font-size="31">⚖️</text>
     </g>
     <text class="rol" x="702" y="466" font-size="17">presidente</text>
-    <text class="nota" x="702" y="487">no resume: decide</text>
+    <text class="nota" x="702" y="487">doesn't summarize — decides</text>
   </g>
 </svg>

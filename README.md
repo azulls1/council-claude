@@ -1,51 +1,56 @@
 <div align="center">
 
-<img src="assets/banner.svg" alt="council-claude — cinco asesores deliberan, un presidente resuelve" width="100%">
+<img src="assets/banner.svg" alt="council-claude — five advisors deliberate, a chairman resolves" width="100%">
 
-**Una interpretación en español de [llm-council](https://github.com/karpathy/llm-council), de Andrej Karpathy.**
+**A Spanish-language reinterpretation of [llm-council](https://github.com/karpathy/llm-council), by Andrej Karpathy.**
 
-[![Adaptado de karpathy/llm-council](https://img.shields.io/badge/adaptado_de-karpathy%2Fllm--council-6e7681?style=flat-square&logo=github)](https://github.com/karpathy/llm-council)
-![Claude Code CLI](https://img.shields.io/badge/motor-Claude_Code_CLI-c98a5a?style=flat-square)
-![Sin claves de API](https://img.shields.io/badge/claves_de_API-ninguna-4f9d7e?style=flat-square)
-![Local](https://img.shields.io/badge/ejecuci%C3%B3n-100%25_local-4a86b8?style=flat-square)
-![Español](https://img.shields.io/badge/idioma-espa%C3%B1ol-8d6bb0?style=flat-square)
+[![Adapted from karpathy/llm-council](https://img.shields.io/badge/adapted_from-karpathy%2Fllm--council-6e7681?style=flat-square&logo=github)](https://github.com/karpathy/llm-council)
+![Claude Code CLI](https://img.shields.io/badge/engine-Claude_Code_CLI-c98a5a?style=flat-square)
+![No API keys](https://img.shields.io/badge/API_keys-none-4f9d7e?style=flat-square)
+![Local](https://img.shields.io/badge/runs-100%25_local-4a86b8?style=flat-square)
+![Spanish UI](https://img.shields.io/badge/interface-Spanish-8d6bb0?style=flat-square)
 
 </div>
 
 ---
 
-## 🎭 De dónde viene, y en qué se convirtió
+## 🎭 Where it comes from, and what it became
 
-El original de Karpathy junta modelos de **proveedores distintos** —GPT, Gemini, Claude, Grok— a
-través de OpenRouter y los pone a evaluarse entre sí. La diversidad viene de la marca.
+Karpathy's original gathers models from **different vendors** — GPT, Gemini, Claude, Grok — through
+OpenRouter and has them review each other. The diversity comes from the brand.
 
-Esta versión es **una interpretación de esa idea, no una traducción**. Apuesta por lo contrario:
+This is **a reinterpretation of that idea, not a translation of it**. It bets the opposite way:
 
-> **Todos los asesores corren el mismo modelo.** Lo que los hace discrepar no es el proveedor, es el
-> *personaje* que se les inyecta como `system prompt`.
+> **Every advisor runs the same model.** What makes them disagree isn't the vendor — it's the
+> *persona* injected as a `system prompt`.
 
-De ahí sale todo lo demás. Sin OpenRouter, sin `.env`, sin claves de API y sin costo por token:
-habla con el binario local de Claude Code y ya.
+Everything else follows from that. No OpenRouter, no `.env`, no API keys and no per-token cost: it
+talks to the local Claude Code binary and that's it.
 
 <table>
 <tr><th></th><th>karpathy/llm-council</th><th>council-claude</th></tr>
-<tr><td><b>Diversidad</b></td><td>4 proveedores distintos</td><td>5 personajes, un modelo</td></tr>
-<tr><td><b>Motor</b></td><td>OpenRouter + clave de API</td><td>CLI de Claude Code, con suscripción</td></tr>
-<tr><td><b>Etapa 2</b></td><td>ordenan por un eje común</td><td>cada asesor ordena por <b>su propio eje</b></td></tr>
-<tr><td><b>Desacuerdo</b></td><td>ranking</td><td>ranking + <b>impugnaciones citadas</b></td></tr>
-<tr><td><b>Presidente</b></td><td>sintetiza</td><td><b>resuelve</b> las contradicciones</td></tr>
-<tr><td><b>Idioma</b></td><td>inglés</td><td>español</td></tr>
+<tr><td><b>Diversity</b></td><td>4 different vendors</td><td>5 personas, one model</td></tr>
+<tr><td><b>Engine</b></td><td>OpenRouter + API key</td><td>Claude Code CLI, on a subscription</td></tr>
+<tr><td><b>Stage 2</b></td><td>ranked along a shared axis</td><td>each advisor ranks along <b>its own axis</b></td></tr>
+<tr><td><b>Disagreement</b></td><td>a ranking</td><td>ranking + <b>cited challenges</b></td></tr>
+<tr><td><b>Chairman</b></td><td>synthesizes</td><td><b>resolves</b> the contradictions</td></tr>
+<tr><td><b>Language</b></td><td>English</td><td>Spanish</td></tr>
 </table>
+
+> [!NOTE]
+> The interface, the personas and the advisor names are in Spanish — that is the point of the fork,
+> not an oversight. Advisor ids below are kept in their original form because they are the literal
+> keys in `backend/config.py`.
 
 ---
 
-## ⚙️ Cómo funciona
+## ⚙️ How it works
 
 ```mermaid
 flowchart TD
-    Q["🗣️ Tu consulta"] --> S1
+    Q["🗣️ Your query"] --> S1
 
-    subgraph S1["① Opiniones independientes"]
+    subgraph S1["① Independent opinions"]
         direction LR
         A1["🔨 contrario"]:::c1
         A2["🧩 primeros principios"]:::c2
@@ -56,17 +61,17 @@ flowchart TD
 
     S1 --> S2
 
-    subgraph S2["② Evaluación cruzada · identidades ocultas"]
+    subgraph S2["② Peer review · identities hidden"]
         direction TB
-        AN["🎭 Se anonimiza: «Respuesta A, B, C…»"]
-        EV["Cada asesor evalúa con <b>su propio criterio</b>"]
-        IM["⚔️ Impugna afirmaciones que cree falsas"]
-        RK["📊 Ordena"]
+        AN["🎭 Anonymized as «Response A, B, C…»"]
+        EV["Each advisor evaluates by <b>its own criterion</b>"]
+        IM["⚔️ Challenges claims it believes are false"]
+        RK["📊 Ranks"]
         AN --> EV --> IM --> RK
     end
 
-    S2 --> S3["⚖️ ③ El presidente <b>resuelve</b><br/>—no resume—"]
-    S3 --> R["📄 Respuesta + hechos asumidos sin verificar"]
+    S2 --> S3["⚖️ ③ The chairman <b>resolves</b><br/>—it does not summarize—"]
+    S3 --> R["📄 Answer + assumptions taken on trust"]
 
     classDef c1 fill:#d2694a22,stroke:#d2694a,stroke-width:2px
     classDef c2 fill:#4f9d7e22,stroke:#4f9d7e,stroke-width:2px
@@ -77,50 +82,51 @@ flowchart TD
 
 ---
 
-## 👥 El consejo
+## 👥 The council
 
-| | Asesor | Su ángulo |
+| | Advisor | Its angle |
 |:-:|---|---|
-| 🔨 | **contrario** | Busca dónde se rompe: el supuesto que nadie verificó, la frase con la que un lector hostil lo rechaza entero. |
-| 🧩 | **primeros principios** | Desarma lo que se da por sentado y pregunta si el problema sigue existiendo replanteado. |
-| 🌱 | **expansionista** | La oportunidad adyacente, separando la ampliación barata de la ambición cara. |
-| 🧭 | **forastero** | Lee sin el vocabulario del gremio. Señala lo que solo se entiende desde dentro. |
-| ⚙️ | **ejecutor** | Qué pasa el lunes: orden, dependencias, qué está detenido por una decisión que nadie tomó. |
-| ⚖️ | **presidente** | No resume. Cuando dos se contradicen, **decide cuál tiene razón y por qué**. |
+| 🔨 | **contrario** — *the contrarian* | Looks for where it breaks: the assumption nobody verified, the sentence a hostile reader rejects the whole thing over. |
+| 🧩 | **primeros principios** — *first principles* | Takes apart what is taken for granted and asks whether the problem survives a reframing. |
+| 🌱 | **expansionista** — *the expansionist* | The adjacent opportunity, separating the cheap extension from the expensive ambition. |
+| 🧭 | **forastero** — *the outsider* | Reads it without the trade vocabulary. Flags what only makes sense from the inside. |
+| ⚙️ | **ejecutor** — *the executor* | What happens Monday: order, dependencies, what is blocked on a decision nobody made. |
+| ⚖️ | **presidente** — *the chairman* | Does not summarize. When two advisors contradict each other, it **decides which one is right, and why**. |
 
 ---
 
-## 🔬 El hallazgo que cambió el diseño
+## 🔬 The finding that changed the design
 
-Al principio los cinco ordenaban por un eje común —«precisión e interés»— y **votaban casi
-idéntico**. Es lógico: siendo del mismo modelo, comparten el gusto por la prosa larga y estructurada.
-El consejo devolvía unanimidad, que es lo mismo que devolver una sola opinión con cinco facturas.
+At first all five ranked along a shared axis — "accuracy and insight" — and they **voted almost
+identically**. Which makes sense: being the same model, they share a taste for long, structured
+prose. The council returned unanimity, which is the same as returning one opinion with five
+invoices attached.
 
-La corrección fue darle a **cada asesor su propio eje de evaluación**. El contrario ordena por
-cuántos supuestos sobreviven al escrutinio; el ejecutor, por qué se puede empezar antes.
+The fix was giving **each advisor its own evaluation axis**. The contrarian ranks by how many
+assumptions survive scrutiny; the executor, by what can be started soonest.
 
 ```mermaid
 xychart-beta
-    title "Dispersión entre los votos de los cinco asesores"
-    x-axis ["Eje común", "Eje por asesor"]
-    y-axis "Puntos de separación" 0 --> 4
+    title "Spread across the five advisors' votes"
+    x-axis ["Shared axis", "Per-advisor axis"]
+    y-axis "Points of separation" 0 --> 4
     bar [3.4, 1.0]
 ```
 
-Con ejes distintos salieron **cinco órdenes diferentes** y la separación entre el primero y el
-último se cerró de 3.4 a 1.0 puntos: ya nadie gana por aclamación. **El desacuerdo pasó a ser
-información.**
+With distinct axes there were **five different orderings**, and the gap between first and last
+closed from 3.4 to 1.0 points: nobody wins by acclamation anymore. **Disagreement became
+information.**
 
 > [!IMPORTANT]
-> Un asesor añadido a `CONSEJO` sin su entrada correspondiente en `CRITERIOS` vota sin eje propio
-> y diluye justo esto.
+> An advisor added to `CONSEJO` without a matching entry in `CRITERIOS` votes with no axis of its
+> own, and dilutes exactly this.
 
 ---
 
-## 🚀 Instalación
+## 🚀 Setup
 
-Necesitas el [CLI de Claude Code](https://claude.com/claude-code) instalado y con sesión iniciada,
-más [uv](https://docs.astral.sh/uv/) y Node.
+You need the [Claude Code CLI](https://claude.com/claude-code) installed and signed in, plus
+[uv](https://docs.astral.sh/uv/) and Node.
 
 ```bash
 git clone git@github.com:azulls1/council-claude.git
@@ -132,15 +138,14 @@ cd frontend && npm install && cd ..  # frontend
 ./start.sh
 ```
 
-Abre **http://localhost:5173**. No hay `.env`, no hay clave que conseguir, no hay créditos que
-comprar.
+Open **http://localhost:5173**. There is no `.env`, no key to obtain, no credits to buy.
 
 ---
 
-## 🎛️ Configuración
+## 🎛️ Configuration
 
 <details>
-<summary><b>Añadir, quitar o reajustar asesores</b> — todo vive en <code>backend/config.py</code></summary>
+<summary><b>Adding, removing or retuning advisors</b> — it all lives in <code>backend/config.py</code></summary>
 
 <br>
 
@@ -162,88 +167,88 @@ CRITERIOS = {
 }
 ```
 
-El campo `modelo` tiene la forma `cli/<modelo>[:<esfuerzo>]`, con esfuerzo `low`, `medium`, `high`,
-`xhigh` o `max`. Puedes mezclar modelos y esfuerzos entre asesores si quieres sumar esa diversidad
-a la de los personajes.
+The `modelo` field takes the form `cli/<model>[:<effort>]`, where effort is `low`, `medium`, `high`,
+`xhigh` or `max`. You can mix models and effort levels across advisors if you want that diversity
+stacked on top of the personas.
 
 </details>
 
 <details>
-<summary><b>Dónde se guardan las conversaciones</b></summary>
+<summary><b>Where conversations are stored</b></summary>
 
 <br>
 
-En `~/.llm-council/conversaciones`, con permisos `700`. **Fuera del árbol del repositorio, a
-propósito**: lo que sometes al consejo suele ser material de trabajo, y una línea de `.gitignore`
-es una protección demasiado delgada para eso. Aquí es imposible publicarlo por descuido, porque git
-no puede ver lo que está fuera de su árbol.
+In `~/.llm-council/conversaciones`, mode `700`. **Outside the repository tree, deliberately**: what
+you submit to the council tends to be real work material, and a single `.gitignore` line is thin
+protection for that. Here it cannot be published by accident, because git cannot see what lives
+outside its tree.
 
 </details>
 
 <details>
-<summary><b>Qué más cambió respecto al original</b></summary>
+<summary><b>What else changed from the original</b></summary>
 
 <br>
 
-- **`modelos.py` sustituye a `openrouter.py`.** Lanza el binario de Claude Code por subproceso, sin
-  herramientas y con `cwd` en un directorio temporal vacío —si no, el CLI descubre el `CLAUDE.md`
-  del propio repo y los asesores empiezan a hablar del sistema en vez del problema—.
-- **Se persiste la metadata.** El original devolvía `label_to_model` y el ranking agregado por la
-  API pero no los escribía a disco: al reabrir una conversación se perdía la desanonimización y
-  quedaba «Respuesta A» sin forma de saber quién era.
-- **La API se enlaza a `127.0.0.1`.** Escuchaba en `0.0.0.0` sin autenticación de ningún tipo:
-  cualquiera en la misma red podía leer todas las conversaciones guardadas.
-- **El id de conversación se valida** contra la forma de un `uuid4` antes de construir una ruta de
-  archivo.
-- **Interfaz reescrita**: iconos propios, tablas GFM, diagramas mermaid, podio agregado,
-  impugnaciones destacadas y enlace profundo por conversación.
+- **`modelos.py` replaces `openrouter.py`.** It shells out to the Claude Code binary with tools
+  disabled and `cwd` pointed at an empty temp directory — otherwise the CLI discovers the repo's own
+  `CLAUDE.md` and the advisors start discussing the system instead of the problem.
+- **Metadata is persisted.** The original returned `label_to_model` and the aggregate rankings
+  through the API but never wrote them to disk, so reopening a conversation lost the
+  de-anonymization and left "Response A" with no way to tell who that was.
+- **The API binds to `127.0.0.1`.** It listened on `0.0.0.0` with no authentication whatsoever:
+  anyone on the same network could read every stored conversation.
+- **The conversation id is validated** against the shape of a `uuid4` before it is used to build a
+  file path.
+- **Rewritten interface**: inline icons, GFM tables, mermaid diagrams, an aggregate podium,
+  highlighted challenges and per-conversation deep links.
 
 </details>
 
 ---
 
-## ⚠️ Lo que este consejo no es
+## ⚠️ What this council is not
 
 > [!WARNING]
-> **Los asesores no tienen herramientas.** Corren en un directorio vacío, sin acceso a archivos, a
-> la shell ni a internet. Solo leen el texto que les mandas: **no pueden verificar hechos ni abrir
-> documentos**. Para eso, subagentes.
+> **Advisors have no tools.** They run in an empty directory with file, shell and network access
+> disabled. They only read the text you send them: **they cannot verify facts or open documents.**
+> Use subagents for that.
 
 > [!CAUTION]
-> **Los prompts salen de tu máquina.** Cada asesor es una llamada al CLI de Claude Code, así que lo
-> que sometas viaja a Anthropic —seis veces, una por miembro—. No es el lugar para material que no
-> pueda salir de tu organización.
+> **Prompts leave your machine.** Each advisor is a call to the Claude Code CLI, so whatever you
+> submit travels to Anthropic — six times, once per member. This is not the place for material that
+> cannot leave your organization.
 
 > [!NOTE]
-> **Verifica lo que el presidente afirme sobre la propia deliberación.** Una vez reportó que la
-> anonimización «falló al 100 %»; al revisarlo, habían sido **2 de 5** los asesores que hicieron
-> atribuciones explícitas de etiqueta a rol. La fuga era real, pero no total.
+> **Check whatever the chairman claims about the deliberation itself.** It once reported that
+> anonymization "failed 100%"; on review, **2 of 5** advisors had actually made explicit
+> label-to-role attributions. The leak was real, but not total.
 
-El orden se extrae de texto libre, así que la interfaz muestra siempre **lo que el sistema
-interpretó** debajo de cada evaluación — para que puedas ver cuándo se equivocó.
+Rankings are parsed from free text, so the interface always shows **what the system interpreted**
+below each evaluation — so you can see when it got it wrong.
 
 ---
 
 ## 🧱 Stack
 
-`FastAPI` (puerto 8001) · `React` + `Vite` (puerto 5173) · `react-markdown` con `remark-gfm` y
-`mermaid` · almacenamiento en JSON · `uv` y `npm`.
+`FastAPI` (port 8001) · `React` + `Vite` (port 5173) · `react-markdown` with `remark-gfm` and
+`mermaid` · JSON storage · `uv` and `npm`.
 
 ---
 
-## 📜 Crédito y licencia
+## 📜 Credit and license
 
-El diseño de las tres etapas, la evaluación cruzada anonimizada y la implementación original son de
-**Andrej Karpathy** — [karpathy/llm-council](https://github.com/karpathy/llm-council). Su historial
-de commits se conserva íntegro en este repositorio.
+The three-stage design, the anonymized peer review and the original implementation are **Andrej
+Karpathy's** — [karpathy/llm-council](https://github.com/karpathy/llm-council). His commit history
+is preserved intact in this repository.
 
-El repositorio original **no incluye licencia**; esta adaptación tampoco añade ninguna ni reclama
-derecho alguno sobre ese trabajo.
+The upstream repository **carries no license**; this adaptation adds none either, and claims no
+rights over that work.
 
-Su propia advertencia aplica igual aquí: fue un experimento de fin de semana, se ofrece tal cual, y
-el código está para cambiarlo, no para mantenerlo.
+His own warning applies here just as well: it was a weekend hack, it is offered as is, and the code
+is there to be changed rather than maintained.
 
 <div align="center">
 <br>
-<sub>Hecho con Claude Code · <a href="https://github.com/karpathy/llm-council">idea original de karpathy</a></sub>
+<sub>Built with Claude Code · <a href="https://github.com/karpathy/llm-council">original idea by karpathy</a></sub>
 </div>
